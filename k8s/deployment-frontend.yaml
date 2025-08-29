@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: archon-frontend
+  namespace: archon
+  labels:
+    app: archon-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: archon-frontend
+  template:
+    metadata:
+      labels:
+        app: archon-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: gcr.io/gke-turns-10-hackathon-469812/archon-frontend:v7
+        ports:
+        - containerPort: 80
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: archon-frontend
+  namespace: archon
+spec:
+  selector:
+    app: archon-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: ClusterIP
+
+

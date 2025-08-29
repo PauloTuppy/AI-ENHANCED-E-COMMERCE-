@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: archon-mcp-server
+  namespace: archon
+  labels:
+    app: archon-mcp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: archon-mcp-server
+  template:
+    metadata:
+      labels:
+        app: archon-mcp-server
+    spec:
+      serviceAccountName: archon-sa
+      containers:
+      - name: mcp-server
+        image: gcr.io/${GCP_PROJECT_ID}/archon-mcp-server:latest
+        ports:
+        - containerPort: 8051
+        env:
+        - name: GOOGLE_CLOUD_PROJECT
+          value: "${GCP_PROJECT_ID}"
+        - name: BANK_SERVICE_URL
+          value: "http://bank-of-anthos.default.svc.cluster.local"
+        - name: BOUTIQUE_SERVICE_URL
+          value: "http://online-boutique.default.svc.cluster.local"
+        - name: PUBSUB_TOPIC
+          value: "mcp-events"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8051
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8051
+          initialDelaySeconds: 30
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: archon-mcp-server
+  namespace: archon
+spec:
+  selector:
+    app: archon-mcp-server
+  ports:
+    - protocol: TCP
+      port: 8051
+      targetPort: 8051
+  type: ClusterIP
+
+
